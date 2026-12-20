@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ScrollRobot from "./ScrollRobot";
+import { approvedRoboticsExperience } from "./approvedRoboticsExperience";
 import { createClient } from "@/lib/supabase/client";
 import {
   getPublicAchievements,
@@ -38,7 +40,7 @@ type PublicProject = {
   github_url: string | null;
   cover_image_url: string | null;
   highlight: string | null;
-  status: string;
+  status: string | null;
   display_order: number;
   is_visible: boolean;
 };
@@ -48,7 +50,7 @@ type PublicCertification = {
   title: string;
   issuer: string | null;
   credential_url: string | null;
-  status: string;
+  status: string | null;
   issue_date: string | null;
   expiry_date: string | null;
   display_order: number;
@@ -148,6 +150,7 @@ type PortfolioClientProps = {
 export default function PortfolioClient({
   slug,
 }: PortfolioClientProps) {
+  const roboticsDesign = slug.toLowerCase() === "ebraheim";
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [loading, setLoading] = useState(false);
@@ -304,7 +307,16 @@ export default function PortfolioClient({
         setSkills((skillsData ?? []) as PublicSkill[]);
         setCareerFocus((careerFocusData ?? []) as PublicCareerFocus[]);
         setHeroHighlights((heroHighlightsData ?? []) as PublicHeroHighlight[]);
-        setExperience((experienceData ?? []) as PublicExperience[]);
+        const publishedExperience = (experienceData ?? []) as PublicExperience[];
+        const experienceIsVisible = sectionsData?.some(
+          (section) => section.section_key === "experience" && section.is_visible
+        );
+        const hasIbtikar = publishedExperience.some(
+          (entry) => /ibtikar robotics/i.test(entry.company)
+        );
+        setExperience(roboticsDesign && experienceIsVisible && !hasIbtikar
+          ? [approvedRoboticsExperience, ...publishedExperience]
+          : publishedExperience);
         setEducation((educationData ?? []) as PublicEducation[]);
         setAchievements((achievementsData ?? []) as PublicAchievement[]);
         setSiteContent(siteContentData as PublicSiteContent | null);
@@ -323,7 +335,7 @@ export default function PortfolioClient({
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, roboticsDesign]);
 
   // Ask the AI for owner-specific suggested questions.
   useEffect(() => {
@@ -558,7 +570,7 @@ export default function PortfolioClient({
     (sectionHasData[section.key] ?? true);
 
   const orderedNavigation = [
-    agentSection,
+    ...(!roboticsDesign ? [agentSection] : []),
     ...[
       projectsSection,
       experienceSection,
@@ -568,6 +580,7 @@ export default function PortfolioClient({
       certificationsSection,
       aboutSection,
       contactSection,
+      ...(roboticsDesign ? [agentSection] : []),
     ]
       .filter((section) => isSectionActuallyVisible(section))
       .sort((a, b) => a.order - b.order),
@@ -615,6 +628,9 @@ export default function PortfolioClient({
   const heroTagline =
     profile?.hero_tagline || "";
   const heroName = profile?.full_name || "Portfolio Owner";
+  const heroProject = roboticsDesign && isSectionActuallyVisible(projectsSection)
+    ? projects.find((project) => /swarm robotics/i.test(project.title)) ?? projects[0]
+    : undefined;
   const firstName = heroName.split(" ")[0] || "this candidate";
   const heroBio =
     profile?.bio ||
@@ -1408,9 +1424,149 @@ export default function PortfolioClient({
             transform: none;
           }
         }
+
+        .editorial-portfolio {
+          --portfolio-ink: #fcf4e6;
+          --portfolio-muted: #cbbcaf;
+          --portfolio-accent: #ffc470;
+          --portfolio-line: #47392e;
+          background: #171311 !important;
+          color: var(--portfolio-ink);
+          font-family: Arial, Helvetica, sans-serif;
+        }
+        .editorial-portfolio > header {
+          background: rgba(23, 19, 17, .96);
+          border-color: var(--portfolio-line);
+        }
+        .editorial-portfolio .premium-grid { opacity: .24; }
+        .editorial-portfolio .hero-marquee { display: none; }
+        .editorial-portfolio #home {
+          min-height: min(46rem, 92svh);
+          background: radial-gradient(ellipse at 78% 26%, #36271d 0, transparent 51%), #171311;
+        }
+        .editorial-portfolio #home .premium-gradient-text,
+        .editorial-portfolio .premium-section-title {
+          background: none;
+          color: var(--portfolio-ink) !important;
+          text-shadow: none;
+        }
+        .editorial-portfolio #home .premium-gradient-text {
+          font-family: Georgia, "Times New Roman", serif;
+          font-weight: 400;
+          letter-spacing: -.076em;
+          line-height: .91;
+          font-size: clamp(3.15rem, 8.4vw, 8rem);
+        }
+        .editorial-portfolio #home h1 em { color: var(--portfolio-accent); font-weight: 400; }
+        .editorial-portfolio > .pointer-events-none.fixed { display: none; }
+        .editorial-portfolio #home > .pointer-events-none { display: none; }
+        .editorial-portfolio #home .shine-button {
+          background: transparent !important;
+          border: 1px solid var(--portfolio-line);
+          color: var(--portfolio-ink) !important;
+          box-shadow: none;
+        }
+        .editorial-portfolio #home .shine-button:hover { background: #30241b !important; }
+        .editorial-portfolio #home > div > div.grid > div:first-child {
+          padding-block: 1rem;
+        }
+        .editorial-portfolio .premium-section-title { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -.04em; }
+        .robot-blueprint {
+          overflow: hidden; border: 1px solid #674e37; border-radius: 1rem;
+          color: #ffc470; background: #1b1510;
+        }
+        .robot-blueprint-top, .robot-blueprint-bottom {
+          display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 1rem;
+          font: 700 .61rem/1.25 ui-monospace, monospace; letter-spacing: .15em;
+        }
+        .robot-blueprint-top { border-bottom: 1px solid #674e37; }
+        .robot-blueprint-bottom { border-top: 1px solid #674e37; color: #d7be9c; }
+        .robot-blueprint-stage {
+          position: relative; height: clamp(8rem, 18vw, 12rem);
+          background: radial-gradient(ellipse at center, #50331d, transparent 71%), repeating-linear-gradient(0deg, transparent 0 17px, #58422855 17px 18px), repeating-linear-gradient(90deg, transparent 0 17px, #58422855 17px 18px);
+        }
+        .robot-blueprint-route { position: absolute; width: 90%; height: 100%; left: 5%; opacity: .62; }
+        .robot-coordinates { position: absolute; top: .7rem; left: .76rem; color: #cbbcaf; font: .58rem/1.5 ui-monospace, monospace; }
+        .robot-waypoint { position: absolute; color: #ffc470; font: .61rem/1.4 ui-monospace, monospace; }
+        .robot-waypoint-a { left: 10%; bottom: 16%; } .robot-waypoint-b { right: 7%; top: 13%; }
+        .scroll-robot { color: #ffc470; pointer-events: none; }
+        .scroll-robot svg { width: 100%; display: block; }
+        .scroll-robot--hero { position: absolute; width: clamp(5.9rem, 13vw, 9.75rem); bottom: .15rem; left: calc(29% + var(--robot-progress) * 26%); transform: translateX(-50%); transition: left 110ms linear; }
+        .scroll-robot--guide { z-index: 30; position: fixed; width: 2.8rem; right: .55rem; top: calc(14svh + var(--robot-progress) * 67svh); opacity: .94; transition: top 120ms linear; filter: drop-shadow(0 5px 9px #0d0907cc); }
+        .scroll-robot-machine { transform: translateY(var(--robot-lift)); transition: transform 120ms linear; }
+        .scroll-robot-leg-left { transform-origin: 49px 100px; transform: rotate(var(--robot-step)); }
+        .scroll-robot-leg-right { transform-origin: 75px 100px; transform: rotate(var(--robot-counterstep)); }
+        .scroll-robot-arm-left { transform-origin: 36px 69px; transform: rotate(var(--robot-left)); }
+        .scroll-robot-arm-right { transform-origin: 88px 69px; transform: rotate(var(--robot-right)); }
+        .scroll-robot-head { transform: translateY(var(--robot-unfold)); }
+        .scroll-robot-head,.scroll-robot-arm,.scroll-robot-leg { transition: transform 120ms linear; }
+        @media (max-width: 639px) {
+          .scroll-robot--guide { width: 1.55rem; right: .24rem; opacity: .72; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .scroll-robot--guide { display: none !important; }
+          .scroll-robot--hero { left: 48% !important; }
+          .scroll-robot-machine,.scroll-robot-head,.scroll-robot-arm,.scroll-robot-leg { transform: none !important; }
+        }
+        .editorial-portfolio .premium-section-title::after,
+        .editorial-portfolio header nav a::after {
+          background: var(--portfolio-accent);
+          box-shadow: none;
+        }
+        .editorial-portfolio .premium-section-kicker,
+        .editorial-portfolio [class*="text-cyan-"] {
+          color: var(--portfolio-accent) !important;
+          text-shadow: none;
+        }
+        .editorial-portfolio [class*="text-white/"] {
+          color: var(--portfolio-muted);
+        }
+        .editorial-portfolio .premium-card,
+        .editorial-portfolio .glass-edge,
+        .editorial-portfolio #experience article > div:last-child,
+        .editorial-portfolio #education article,
+        .editorial-portfolio #achievements article,
+        .editorial-portfolio #skills article,
+        .editorial-portfolio #certifications article {
+          background: #211a16 !important;
+          border-color: var(--portfolio-line);
+          box-shadow: none;
+        }
+        .editorial-portfolio #experience .featured-role > div:last-child {
+          border-color: var(--portfolio-accent);
+          background: linear-gradient(145deg,#37291d,#211a16 70%) !important;
+        }
+        .editorial-portfolio #home a[href="#projects"] {
+          background: var(--portfolio-accent);
+          color: #24170d !important;
+        }
+        .editorial-portfolio .premium-section-kicker {
+          font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+          letter-spacing: .19em !important;
+        }
+        .editorial-portfolio section:not(#home) {
+          border-color: var(--portfolio-line);
+        }
+        .editorial-portfolio section:not(#home)::before { opacity: .08; }
+        .editorial-portfolio .reveal,
+        .editorial-portfolio .reveal-card {
+          opacity: 1 !important;
+          transform: none !important;
+          filter: none !important;
+        }
+        .editorial-portfolio a:focus-visible,
+        .editorial-portfolio button:focus-visible {
+          outline: 2px solid var(--portfolio-accent);
+          outline-offset: 4px;
+        }
+        @media(max-width: 639px) {
+          .editorial-portfolio section:not(#home) { padding-block: 3rem; }
+          .editorial-portfolio #home { min-height: auto; padding-top: 7rem; }
+        }
       `}</style>
 
-      <main className="premium-page-bg relative isolate flex min-h-screen flex-col overflow-hidden bg-[#050910] text-white">
+      <main className={`premium-page-bg relative isolate flex min-h-screen flex-col overflow-hidden bg-[#050910] text-white ${roboticsDesign ? "editorial-portfolio" : ""}`}>
+        {roboticsDesign && !mobileMenuOpen && <ScrollRobot progress={scrollProgress} variant="guide" section={activeSection} />}
         <div className="pointer-events-none fixed inset-0 -z-20">
           <div className="premium-grid absolute inset-0 opacity-70" />
           <div className="absolute left-[-12rem] top-[8%] h-[34rem] w-[34rem] rounded-full bg-cyan-400/[0.055] blur-[150px] [animation:aurora-drift_15s_ease-in-out_infinite]" />
@@ -1550,7 +1706,7 @@ export default function PortfolioClient({
             <div className="absolute left-[-11rem] top-[12%] h-[32rem] w-[32rem] rounded-full bg-cyan-400/[0.08] blur-[145px] [animation:aurora-drift_13s_ease-in-out_infinite]" />
             <div className="absolute right-[-9rem] top-[14%] h-[33rem] w-[33rem] rounded-full bg-violet-500/[0.075] blur-[150px] [animation:aurora-drift_16s_ease-in-out_infinite_reverse]" />
 
-            <div className="signature-glow absolute left-[39%] top-[18%] hidden h-[20rem] w-[20rem] lg:block">
+            <div className={roboticsDesign ? "hidden" : "signature-glow absolute left-[39%] top-[18%] hidden h-[20rem] w-[20rem] lg:block"}>
               <div className="signature-orbit absolute inset-0 rounded-full border border-cyan-300/[0.08]">
                 <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-cyan-300/50 shadow-[0_0_26px_rgba(103,232,249,0.7)]" />
               </div>
@@ -1564,12 +1720,17 @@ export default function PortfolioClient({
           <div className="relative mx-auto w-full max-w-7xl">
             <div className="grid items-center gap-10 lg:grid-cols-[1.22fr_0.78fr] lg:gap-14">
               <div>
-                <p className="mb-5 text-sm font-medium uppercase tracking-[0.24em] text-cyan-300/75">
+                <p className={roboticsDesign
+                  ? "mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/[0.05] px-3 py-2 font-mono text-xs uppercase tracking-[0.16em] text-cyan-200"
+                  : "mb-5 text-sm font-medium uppercase tracking-[0.24em] text-cyan-300/75"}>
+                  {roboticsDesign && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-cyan-300" />}
                   {heroTitle}
                 </p>
 
                 <h1 className="premium-gradient-text max-w-4xl text-5xl font-black leading-[0.94] tracking-[-0.058em] sm:text-6xl md:text-7xl lg:text-[4.85rem]">
-                  {heroName}
+                  {roboticsDesign && heroName === "Ebraheim Qadri"
+                    ? <>Ebraheim <em>Qadri</em></>
+                    : heroName}
                 </h1>
 
                 {heroTagline && (
@@ -1583,6 +1744,15 @@ export default function PortfolioClient({
                 </p>
 
                 <div className="mt-7 flex flex-wrap gap-3">
+                  {roboticsDesign && isSectionActuallyVisible(projectsSection) && (
+                    <a
+                      href="#projects"
+                      onClick={() => setActiveSection("projects")}
+                      className="rounded-xl bg-cyan-200 px-6 py-3.5 font-semibold text-slate-950 transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200"
+                    >
+                      View selected work <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="ml-1 inline h-4 w-4 align-middle"><path d="M8 2v11m-4-4 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    </a>
+                  )}
                   {agentSection.visible && (
                     <a
                       href="#agent"
@@ -1593,7 +1763,7 @@ export default function PortfolioClient({
                     </a>
                   )}
 
-                  {isSectionActuallyVisible(projectsSection) && (
+                  {!roboticsDesign && isSectionActuallyVisible(projectsSection) && (
                     <a
                       href="#projects"
                       onClick={() => setActiveSection("projects")}
@@ -1604,13 +1774,37 @@ export default function PortfolioClient({
                   )}
                 </div>
 
-                <p className="mt-5 text-sm text-white/28">
-                  Ask first, or browse the portfolio normally.
-                </p>
+                {!roboticsDesign && (
+                  <p className="mt-5 text-sm text-white/28">
+                    Ask first, or browse the portfolio normally.
+                  </p>
+                )}
               </div>
 
               <div className="mx-auto w-full max-w-md lg:mx-0">
                 <div className="premium-card glass-edge premium-lift rounded-[1.65rem] border border-white/10 bg-[#09111a]/74 p-6 backdrop-blur-2xl">
+                  {roboticsDesign && (
+                    <div className="robot-blueprint mb-5">
+                      <div className="robot-blueprint-top"><span>THE MOTION STUDY</span><span>FIG. 01</span></div>
+                      <div className="robot-blueprint-stage">
+                        <span className="robot-coordinates">Y ↑<br />X →</span>
+                        <span className="robot-waypoint robot-waypoint-a">A</span>
+                        <span className="robot-waypoint robot-waypoint-b">B</span>
+                        <svg className="robot-blueprint-route" viewBox="0 0 360 120" aria-hidden="true" focusable="false"><path d="M22 92h78V61h151V28h84" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="3 5"/><circle cx="22" cy="92" r="5" fill="none" stroke="currentColor"/><circle cx="335" cy="28" r="5" fill="none" stroke="currentColor"/></svg>
+                        <ScrollRobot progress={scrollProgress} variant="hero" />
+                      </div>
+                      <div className="robot-blueprint-bottom"><span>POSE / NAVIGATION</span><span>SCROLL TO MOVE</span></div>
+                    </div>
+                  )}
+                  {heroProject ? (
+                    <div>
+                      <p className="font-mono text-xs uppercase tracking-[0.19em] text-cyan-200">Featured project</p>
+                      <h2 className="mt-2 text-2xl font-semibold leading-tight text-white">{heroProject.title}</h2>
+                      {heroProject.short_description && (
+                        <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-300">{heroProject.short_description}</p>
+                      )}
+                    </div>
+                  ) : (
                   <div className="flex items-start justify-between gap-5">
                     <div>
                       <p className="text-xs uppercase tracking-[0.22em] text-cyan-300/70">
@@ -1637,6 +1831,7 @@ export default function PortfolioClient({
                       ✦
                     </div>
                   </div>
+                  )}
 
                   {publicDataLoaded && heroHighlights.length > 0 && (
                     <div className="mt-6 flex flex-wrap gap-2">
@@ -1680,7 +1875,7 @@ export default function PortfolioClient({
               </div>
             </div>
 
-            {agentSection.visible && (
+            {!roboticsDesign && agentSection.visible && (
               <div className="mt-8">
                 <a
                   href="#agent"
@@ -1732,7 +1927,7 @@ export default function PortfolioClient({
         {agentSection.visible && (
           <section
             id="agent"
-            style={{ scrollMarginTop: "4.75rem" }}
+            style={{ scrollMarginTop: "4.75rem", ...(roboticsDesign ? { order: agentSection.order } : {}) }}
             className="reveal relative border-t border-white/10 px-6 py-16 lg:py-18"
           >
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -2118,7 +2313,7 @@ export default function PortfolioClient({
                           </span>
 
                           <span className="rounded-full border border-cyan-300/20 bg-[#071019]/80 px-3 py-1.5 text-xs capitalize text-cyan-200 backdrop-blur-md">
-                            {project.status.replaceAll("-", " ")}
+                            {project.status?.replaceAll("-", " ") || "Project"}
                           </span>
                         </div>
 
@@ -2226,10 +2421,12 @@ export default function PortfolioClient({
                   Work & Internships
                 </h2>
 
-                <p className="mt-4 text-base leading-7 text-white/45 md:text-lg">
-                  Practical experience, internships, and roles that helped shape
-                  my technical and professional growth.
-                </p>
+                {!roboticsDesign && (
+                  <p className="mt-4 text-base leading-7 text-white/45 md:text-lg">
+                    Practical experience, internships, and roles that helped shape
+                    my technical and professional growth.
+                  </p>
+                )}
               </div>
 
               {publicDataLoaded && experience.length > 0 ? (
@@ -2240,7 +2437,7 @@ export default function PortfolioClient({
                     {experience.map((item) => (
                       <article
                         key={item.id}
-                        className="premium-lift reveal-card relative md:pl-10"
+                        className={`premium-lift reveal-card relative md:pl-10 ${roboticsDesign && /^ibtikar robotics$/i.test(item.company.trim()) ? "featured-role" : ""}`}
                       >
                         <div className="absolute left-0 top-8 hidden h-4 w-4 rounded-full border border-cyan-300/35 bg-[#070b12] md:block">
                           <div className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-300" />
@@ -2526,7 +2723,7 @@ export default function PortfolioClient({
 
                         <span className="inline-flex items-center gap-2 text-[11px] capitalize text-cyan-300/70">
                           <span className="h-1.5 w-1.5 rounded-full bg-cyan-300/70" />
-                          {certification.status.replaceAll("-", " ")}
+                          {certification.status?.replaceAll("-", " ") || "Credential"}
                         </span>
                       </div>
 

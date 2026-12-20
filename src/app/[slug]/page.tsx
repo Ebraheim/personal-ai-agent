@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PortfolioClient from "../PortfolioClient";
+import PortfolioRecovery from "./PortfolioRecovery";
 import { getPublicProfileBySlug } from "@/data/publicData";
 
 type PublicPortfolioPageProps = {
@@ -14,6 +15,10 @@ export async function generateMetadata({
 }: PublicPortfolioPageProps): Promise<Metadata> {
   const { slug } = await params;
   const profile = await getPublicProfileBySlug(slug);
+
+  if (!profile && slug === "ebraheim") {
+    return { title: "Ebraheim Qadri | Robotics & AI Engineer", description: "Ebraheim Qadri’s portfolio: robotics engineering, autonomous systems, and selected work.", alternates: { canonical: "https://gradfolio-ai.vercel.app/ebraheim" } };
+  }
 
   if (!profile) {
     return {
@@ -69,6 +74,8 @@ export default async function PublicPortfolioPage({
   const { slug } = await params;
 
   const profile = await getPublicProfileBySlug(slug);
+
+  if (!profile && slug === "ebraheim") return <PortfolioRecovery />;
 
   if (!profile) {
     notFound();
