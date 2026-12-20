@@ -66,13 +66,5 @@
     nav.addEventListener('click', e=>{if(e.target.closest('a'))toggle(false);});
     addEventListener('keydown', e=>{if(e.key==='Escape')toggle(false);});
   }
-  const agent=main.querySelector('#agent');
-  if(agent){
-    const message=document.createElement('p');message.className='preview-agent-message';message.textContent='Preview only. The live AI assistant isn’t connected here.';
-    agent.querySelector('form')?.append(message);
-    const form=agent.querySelector('form');form?.addEventListener('submit',e=>{e.preventDefault();message.textContent='Try the Projects, Experience, or Skills links to explore the preview. Live AI replies are not enabled in this copy.';});
-  }
-  $$('button', main).filter(b=>/download cv/i.test(b.textContent)).forEach(b=>{b.disabled=true;b.title='CV download is disabled in this private preview';b.textContent='CV download in live version';});
-  $$('main img').forEach(i=>{if(i.src.includes('127.0.0.1'))i.remove();});
   animateForScroll();
 })();

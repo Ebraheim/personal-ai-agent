@@ -1,0 +1,21 @@
+.portfolio-guide-lead{color:#d3baa5;font-size:1.025rem;line-height:1.65;max-width:42rem;margin:1rem 0 1.8rem}
+.portfolio-guide{max-width:48rem;padding:clamp(1.05rem,3vw,1.8rem);border:1px solid #66462e;background:#241b16;border-radius:1.25rem;box-shadow:0 18px 50px #0f0b0860}
+.portfolio-guide-prompts{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.3rem}
+.portfolio-guide-prompts button,.portfolio-public-cv{display:inline-flex;align-items:center;min-height:44px;gap:.5rem;padding:.5rem .8rem;border:1px solid #916744;border-radius:.55rem;color:#f2d1ad;background:#2a2018;line-height:1.3;font-weight:600;text-decoration:none}
+.portfolio-guide-prompts button:hover,.portfolio-public-cv:hover{background:#3e2a1c;color:#fff}
+.portfolio-guide input,.portfolio-search input{min-height:46px;border:1px solid #85603e;border-radius:.6rem;background:#18120f;color:#fff6ea;padding:.55rem .75rem;width:100%;font:inherit}
+.portfolio-guide input::placeholder,.portfolio-search input::placeholder{color:#bc9e84}
+.portfolio-guide label,.portfolio-search label{display:block;color:#f5dbbf;font-size:.9rem;font-weight:700;margin-bottom:.4rem}
+.portfolio-guide-input{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem}
+.portfolio-guide-input button{font-weight:750;border-radius:.6rem;background:#f4b879;color:#22170f;min-height:46px;padding:.55rem .8rem;white-space:nowrap}
+.portfolio-guide-input button:hover{background:#ffcf97}
+.portfolio-guide button:focus-visible,.portfolio-guide a:focus-visible,.portfolio-public-cv:focus-visible,.portfolio-guide input:focus-visible,.portfolio-search input:focus-visible{outline:2px solid #ffcb92;outline-offset:3px}
+#guide-answer{border-top:1px solid #6b4d34;padding-top:1rem;margin-top:1.15rem;line-height:1.6;color:#f7ebdf}
+#guide-answer[hidden],#projects article[hidden]{display:none!important}
+.portfolio-guide-result+.portfolio-guide-result{margin-top:1rem}
+.portfolio-guide-result p{margin:.35rem 0}
+.portfolio-guide-result a{color:#ffcb92;text-decoration:underline;text-underline-offset:3px}
+.portfolio-guide-note{font-size:.78rem;color:#c6ab95;margin-top:.9rem}
+.portfolio-contact-cv{margin-top:1.1rem}
+.portfolio-search{max-width:26rem;margin:1.1rem 0 1.5rem;color:#d3baa5}
+.portfolio-search output{display:block;margin-top:.35rem;font-size:.85rem}
